@@ -165,12 +165,13 @@ impl Authorizer for Rbac {
 mod tests {
     use super::*;
     use context::{Alignment, AuthenticatedIdentity, Verified};
-    use xcore::{Established, mechanism};
+    use xcore::Established;
+    use xcore::mechanism::stand_in;
 
     fn holding(roles: &[&str]) -> IdentityFacts {
         let identity = roles.iter().fold(
             AuthenticatedIdentity::new(
-                mechanism::oauth2(),
+                stand_in::oauth2(),
                 "sub=alice",
                 Established::Passed,
                 Verified::Proven,
@@ -252,7 +253,7 @@ mod tests {
             holding(&["shipper"]).transport,
             Some(
                 AuthenticatedIdentity::new(
-                    mechanism::edi_x12_interchange(),
+                    stand_in::edi_x12_interchange(),
                     "ISA06=PARTYX",
                     Established::Detected,
                     Verified::Claimed,
