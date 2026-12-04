@@ -3,7 +3,7 @@ name = "xmip-core-authorize-rbac"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-authorize-rbac"
+repository = "https://github.com/xmip-io/xmip-core-authorize-rbac"
 description = "Role-based authorization: roles granted or refused an action on artifacts by pattern, judged against the roles the identity carries. A xmip-core-authorize technology."
 publish.workspace = true
 
