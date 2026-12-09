@@ -115,15 +115,14 @@ impl Rbac {
     /// The roles the record says this identity holds: every [`ROLE`]
     /// evidence entry on either layer, one role each, sorted, each once.
     #[must_use]
-    pub fn held_by(identity: &IdentityFacts) -> Vec<String> {
-        let mut roles: Vec<String> = identity
+    pub fn held_by(identity: &IdentityFacts) -> Vec<&str> {
+        let mut roles: Vec<&str> = identity
             .held()
             .flat_map(|held| held.evidence_values(ROLE))
             .filter(|role| !role.is_empty())
-            .map(ToString::to_string)
             .collect();
 
-        roles.sort();
+        roles.sort_unstable();
         roles.dedup();
         roles
     }
@@ -140,7 +139,10 @@ impl Authorizer for Rbac {
 
     fn decide(&self, identity: &IdentityFacts, attempt: &Attempt) -> Option<Decision> {
         let held = Self::held_by(identity);
-        let roles = self.roles.iter().filter(|role| held.contains(&role.name));
+        let roles = self
+            .roles
+            .iter()
+            .filter(|role| held.contains(&role.name.as_str()));
         let mut permitted = false;
 
         for role in roles {
@@ -215,7 +217,7 @@ mod tests {
                 &holding(&["operator", "auditor"]),
                 &Attempt::now(Action::Send, "Billing"),
             )
-            .expect("an opinion");
+            .expect("rbac should have an opinion");
 
         assert_eq!(
             decision.to_string(),
